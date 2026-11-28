@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gobble Dash — Thanksgiving Escape</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #2a1a08; }
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  canvas { display: block; width: 1280px; height: 800px; background: #f7b267; }
+  #autoplay-result { position: absolute; left: -9999px; top: 0; }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="800"></canvas>
+<div id="autoplay-result"></div>
+<script type="module">
+  import { startGame, applyShot, autoplay } from './src/main.js';
+  const game = startGame(document.getElementById('game'));
+  const params = new URLSearchParams(location.search);
+  const shot = params.get('shot');
+  if (shot) {
+    // Freeze the game in a photogenic still for screenshots.
+    applyShot(window.TURKEY_GAME.game, shot);
+    window.TURKEY_GAME.game.frozen = true;
+    window.TURKEY_GAME.renderOnce();
+  }
+  const auto = params.get('autoplay');
+  if (auto) {
+    window.TURKEY_GAME.game.frozen = true;
+    const bot = autoplay(window.TURKEY_GAME.game, 'bot');
+    const idle = autoplay(window.TURKEY_GAME.game, 'idle');
+    const text = JSON.stringify({ bot, idle });
+    document.getElementById('autoplay-result').textContent = text;
+    document.title = 'AUTOPLAY ' + text;
+  }
+</script>
+</body>
+</html>
